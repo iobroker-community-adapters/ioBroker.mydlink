@@ -84,6 +84,7 @@ DSP-W115 and other *newer* devices use a completely different protocol and a dif
 
 ### **WORK IN PROGRESS**
 - (copilot) Adapter requires node.js >= 22.19.0 now
+- (Garfonso) Dependencies have been updated
 <!-- 
 	Placeholder for next versions (this needs to be indented):
 	### **WORK IN PROGRESS**
