@@ -3,6 +3,19 @@
     "name": "mydlink",
     "version": "2.1.0",
     "news": {
+      "2.1.1": {
+        "en": "Updated dependencies. Node.js 22.19 or newer is required.",
+        "de": "Abhängigkeiten aktualisiert. Node.js 22.19 oder neuer wird benötigt.",
+        "ru": "Обновлены зависимости. Требуется Node.js 22.19 или новее.",
+        "pt": "Dependências atualizadas. É necessário Node.js 22.19 ou mais recente.",
+        "nl": "Afhankelijkheden bijgewerkt. Node.js 22.19 of nieuwer is vereist.",
+        "fr": "Dépendances mises à jour. Node.js 22.19 ou plus récent est requis.",
+        "it": "Dipendenze aggiornate. È richiesto Node.js 22.19 o successivo.",
+        "es": "Dependencias actualizadas. Se requiere Node.js 22.19 o posterior.",
+        "pl": "Zaktualizowano zależności. Wymagany jest Node.js 22.19 lub nowszy.",
+        "uk": "Оновлено залежності. Потрібен Node.js 22.19 або новіший.",
+        "zh-cn": "已更新依赖项。需要 Node.js 22.19 或更高版本。"
+      },
       "2.1.0": {
         "en": "Motion detector (DCH-S150): sensitivity, backoff time and detection can be changed.\nTime server (NTP) of older devices (DSP-W215, DCH-S150) can be set in the device manager.\nDevices are queried right after start.\nDisabled devices are no longer shown as connected.\nDSP-W245 tested.",
         "de": "Bewegungsmelder (DCH-S150): Empfindlichkeit, Sperrzeit und Erkennung lassen sich ändern.\nZeitserver (NTP) älterer Geräte (DSP-W215, DCH-S150) lässt sich im Gerätemanager einstellen.\nGeräte werden direkt nach dem Start abgefragt.\nDeaktivierte Geräte werden nicht mehr als verbunden angezeigt.\nDSP-W245 getestet.",
