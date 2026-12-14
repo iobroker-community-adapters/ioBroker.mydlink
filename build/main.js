@@ -196,7 +196,6 @@ class Mydlink extends utils.Adapter {
    * @returns devices with decrypted PINs
    */
   async migrateConfig() {
-    var _a;
     for (const deviceObject of await this.getDevicesAsync()) {
       if ("pin" in deviceObject.native || "pinNotEncrypted" in deviceObject.native) {
         delete deviceObject.native.pin;
@@ -205,12 +204,12 @@ class Mydlink extends utils.Adapter {
       }
     }
     const instanceObject = await this.getForeignObjectAsync(`system.adapter.${this.namespace}`);
-    const devices = (instanceObject == null ? void 0 : instanceObject.native.devices) || [];
+    const devices = instanceObject?.native.devices || [];
     if (!devices.length) {
       return [];
     }
     const systemConfig = await this.getForeignObjectAsync("system.config");
-    const secret = ((_a = systemConfig == null ? void 0 : systemConfig.native) == null ? void 0 : _a.secret) || import_Config.LEGACY_SECRET;
+    const secret = systemConfig?.native?.secret || import_Config.LEGACY_SECRET;
     return (0, import_Config.migrateLegacyDevices)(devices, secret);
   }
   /**
@@ -221,10 +220,9 @@ class Mydlink extends utils.Adapter {
    * @returns device or undefined, if creation failed
    */
   async createConfiguredDevice(configDevice, deviceObjects) {
-    var _a, _b;
     const deviceObject = configDevice.mac ? deviceObjects.find((o) => o.native.mac && (0, import_TableDevice.normalizeMac)(o.native.mac) === configDevice.mac) : void 0;
-    const model = configDevice.model || (deviceObject == null ? void 0 : deviceObject.native.model);
-    const useWebSocket = (_a = configDevice.useWebSocket) != null ? _a : deviceObject == null ? void 0 : deviceObject.native.useWebSocket;
+    const model = configDevice.model || deviceObject?.native.model;
+    const useWebSocket = configDevice.useWebSocket ?? deviceObject?.native.useWebSocket;
     let device;
     if (configDevice.mac && model) {
       device = await (0, import_DeviceFactory.createDevice)(this, {
@@ -242,7 +240,7 @@ class Mydlink extends utils.Adapter {
       device = await (0, import_DeviceFactory.createFromTable)(this, configDevice, useWebSocket);
     }
     if (device) {
-      device.ntpServer = (_b = configDevice.ntpServer) != null ? _b : "";
+      device.ntpServer = configDevice.ntpServer ?? "";
     }
     return device;
   }

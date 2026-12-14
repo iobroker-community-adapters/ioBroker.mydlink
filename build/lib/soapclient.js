@@ -353,10 +353,7 @@ const soapClient = function(opt = { url: "", user: "", password: "" }) {
     },
     setTimeSettings: async function(settings) {
       const parameters = TIME_SETTINGS_FIELDS.map(
-        (field) => {
-          var _a;
-          return `<${field}>${xmlEscape((_a = settings[field]) != null ? _a : "")}</${field}>`;
-        }
+        (field) => `<${field}>${xmlEscape(settings[field] ?? "")}</${field}>`
       ).join("");
       const result = await soapAction(
         "SetTimeSettings",

@@ -100,7 +100,7 @@ class AutoDetector {
    */
   async onDetection(entry) {
     const alreadyDetected = this.detectedDevices[entry.ip];
-    if (entry.name === WEBSOCKET_SERVICE && !(alreadyDetected == null ? void 0 : alreadyDetected.mac)) {
+    if (entry.name === WEBSOCKET_SERVICE && !alreadyDetected?.mac) {
       this.adapter.log.debug(`Maybe detected websocket device on ${entry.ip}`);
       const model = entry.ptrData ? entry.ptrData.substring(0, 8) : "";
       const newDevice = new import_WebSocketDevice.WebSocketDevice(this.adapter, entry.ip, "INVALID");

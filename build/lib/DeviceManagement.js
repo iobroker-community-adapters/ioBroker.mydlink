@@ -125,8 +125,7 @@ class MydlinkDeviceManagement extends import_dm_utils.DeviceManagement {
    * @returns device information for the GUI
    */
   getDmDeviceInfo(device) {
-    var _a;
-    const type = (_a = import_KnownDevices.KnownDevices[device.model]) == null ? void 0 : _a.type;
+    const type = import_KnownDevices.KnownDevices[device.model]?.type;
     return {
       id: deviceKey(device),
       identifier: device.ip,
@@ -195,8 +194,8 @@ class MydlinkDeviceManagement extends import_dm_utils.DeviceManagement {
    */
   async searchDevices(context) {
     const autoDetector = this.adapter.autoDetector;
-    autoDetector == null ? void 0 : autoDetector.refresh();
-    const detected = Object.values((autoDetector == null ? void 0 : autoDetector.detectedDevices) || {}).filter(
+    autoDetector?.refresh();
+    const detected = Object.values(autoDetector?.detectedDevices || {}).filter(
       (d) => d.mac && !this.adapter.devices.some((device) => device.mac === d.mac)
     );
     if (!detected.length) {
@@ -215,7 +214,6 @@ class MydlinkDeviceManagement extends import_dm_utils.DeviceManagement {
    * @param detected detected devices to select from. If not given, the IP is entered.
    */
   async addDevice(context, detected) {
-    var _a, _b, _c;
     const schema = {
       type: "panel",
       items: {
@@ -231,8 +229,8 @@ class MydlinkDeviceManagement extends import_dm_utils.DeviceManagement {
     if (!data) {
       return { refresh: false };
     }
-    const ip = String((_a = data.ip) != null ? _a : "").trim();
-    const pin = String((_b = data.pin) != null ? _b : "").trim();
+    const ip = String(data.ip ?? "").trim();
+    const pin = String(data.pin ?? "").trim();
     if (!ip || !pin) {
       await context.showMessage(t("dmErrorMissingIpOrPin"));
       return { refresh: false };
@@ -254,7 +252,7 @@ class MydlinkDeviceManagement extends import_dm_utils.DeviceManagement {
       await context.showMessage(t("dmErrorDuplicate", existing.name || mac));
       return { refresh: false };
     }
-    const name = String((_c = data.name) != null ? _c : "").trim();
+    const name = String(data.name ?? "").trim();
     if (name) {
       device.name = name;
     }
@@ -270,7 +268,6 @@ class MydlinkDeviceManagement extends import_dm_utils.DeviceManagement {
    * @param context action context
    */
   async editDevice(id, context) {
-    var _a, _b, _c, _d;
     const device = this.findDevice(id);
     if (!device) {
       return { refresh: "devices" };
@@ -300,19 +297,19 @@ class MydlinkDeviceManagement extends import_dm_utils.DeviceManagement {
     if (!data) {
       return { refresh: "none" };
     }
-    const ip = String((_a = data.ip) != null ? _a : "").trim();
-    const pin = String((_b = data.pin) != null ? _b : "").trim();
+    const ip = String(data.ip ?? "").trim();
+    const pin = String(data.pin ?? "").trim();
     if (!ip || !pin) {
       await context.showMessage(t("dmErrorMissingIpOrPin"));
       return { refresh: "none" };
     }
     const pollInterval = Number(data.pollInterval);
-    device.name = String((_c = data.name) != null ? _c : "").trim();
+    device.name = String(data.name ?? "").trim();
     device.ip = ip;
     device.pin = pin;
     device.pollInterval = Number.isFinite(pollInterval) && pollInterval >= 0 ? pollInterval : device.pollInterval;
     if (!device.isWebsocket) {
-      device.ntpServer = String((_d = data.ntpServer) != null ? _d : "").trim();
+      device.ntpServer = String(data.ntpServer ?? "").trim();
     }
     this.scheduleSave();
     return { refresh: "devices" };

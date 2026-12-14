@@ -62,17 +62,16 @@ function deviceToTableDevice(device) {
   };
 }
 function normalize(device) {
-  var _a, _b, _c, _d;
   return {
-    name: (_a = device.name) != null ? _a : "",
-    mac: (_b = device.mac) != null ? _b : "",
+    name: device.name ?? "",
+    mac: device.mac ?? "",
     ip: device.ip,
     pin: device.pin,
     pollInterval: Number(device.pollInterval),
     enabled: device.enabled !== false,
-    model: (_c = device.model) != null ? _c : "",
+    model: device.model ?? "",
     useWebSocket: Boolean(device.useWebSocket),
-    ntpServer: (_d = device.ntpServer) != null ? _d : ""
+    ntpServer: device.ntpServer ?? ""
   };
 }
 function sameTableDevices(a, b) {

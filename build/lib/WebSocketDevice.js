@@ -173,15 +173,14 @@ class WebSocketDevice extends import_Device.Device {
    * @param reason close reason of the socket
    */
   async onError(err, closeCode, reason) {
-    var _a, _b;
     if (this.id) {
       await this.adapter.setStateChangedAsync(this.id + import_suffixes.Suffixes.unreachable, true, true);
       await this.adapter.setStateChangedAsync(this.id + import_suffixes.Suffixes.reachable, false, true);
     }
     if (err) {
-      this.adapter.log.debug(`${this.name}: Socket error: ${(_a = err.code) != null ? _a : ""} - ${err.stack}`);
+      this.adapter.log.debug(`${this.name}: Socket error: ${err.code ?? ""} - ${err.stack}`);
     } else {
-      this.adapter.log.debug(`${this.name}: Socket closed: ${closeCode} ${(_b = reason == null ? void 0 : reason.toString()) != null ? _b : ""}`);
+      this.adapter.log.debug(`${this.name}: Socket closed: ${closeCode} ${reason?.toString() ?? ""}`);
     }
     this.stop();
     this.ready = false;
