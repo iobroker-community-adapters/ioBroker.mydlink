@@ -1,7 +1,7 @@
 {
   "common": {
     "name": "mydlink",
-    "version": "2.1.0",
+    "version": "2.1.1",
     "news": {
       "2.1.1": {
         "en": "Updated dependencies. Node.js 22.19 or newer is required.",
@@ -93,19 +93,6 @@
         "pl": "lepszy wyjątek od wyładowania.",
         "uk": "краща ручка можливого винятку на розвантаження.",
         "zh-cn": "更好地处理可能存在的例外。."
-      },
-      "1.3.1": {
-        "en": "fix minor errors\nimproved siren supprt.",
-        "de": "kleinere fehler beheben\nverbesserte sirene.",
-        "ru": "исправить незначительные ошибки\nулучшенный сирен supprt.",
-        "pt": "corrigir erros menores\nmelhorou o jantar de sirene.",
-        "nl": "kleine fouten\nverbeter sirene.",
-        "fr": "corriger des erreurs mineures\nune sirène améliorée.",
-        "it": "correggere errori minori\nmigliore sirena supprt.",
-        "es": "corregir errores menores\nmejorada sirena supprt.",
-        "pl": "pomyłki\npoprawiony przez syrenę.",
-        "uk": "виправлено незначні помилки\nпокращений supprt.",
-        "zh-cn": "f 轻微错误\n山素季的改善。."
       }
     },
     "titleLang": {

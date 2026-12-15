@@ -1,4 +1,7 @@
 # Older changes
+## 1.3.4 (2023-08-18)
+* fixed: missing build...
+
 ## 1.3.3 (2023-08-07)
 * fix: crash with js-controller 5.x
 
