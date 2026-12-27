@@ -245,7 +245,7 @@ export const soapClient = function (opt = { url: '', user: '', password: '' }): 
         return params;
     }
 
-    /**
+    /*
      * Returns an Object of possible sounds with LABELS and the numbers they translate in.
      *
      * @returns {{EMERGENCY: number, DOOR_CHIME: number, BEEP: number, AMBULANCE: number, FIRE: number, POLICE: number}}

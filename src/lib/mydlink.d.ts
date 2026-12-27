@@ -1,4 +1,4 @@
-import * as utils from '@iobroker/adapter-core';
+import type * as utils from '@iobroker/adapter-core';
 import type { Device } from './Device';
 import type { AutoDetector } from './autoDetect';
 import type { TableDevice } from './TableDevice';
