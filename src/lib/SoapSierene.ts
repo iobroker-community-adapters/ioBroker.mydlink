@@ -143,7 +143,7 @@ export class SoapSiren extends SoapDevice {
             },
             native: {},
         });
-        await this.adapter.subscribeStatesAsync(this.id + Suffixes.soundVolume);
+        await this.adapter.subscribeStatesAsync(this.id + Suffixes.soundDuration);
 
         //get initial values:
         let state = await this.adapter.getStateAsync(this.id + Suffixes.soundType);
