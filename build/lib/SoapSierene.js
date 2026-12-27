@@ -153,7 +153,7 @@ class SoapSiren extends import_soapDevice.SoapDevice {
       },
       native: {}
     });
-    await this.adapter.subscribeStatesAsync(this.id + import_suffixes.Suffixes.soundVolume);
+    await this.adapter.subscribeStatesAsync(this.id + import_suffixes.Suffixes.soundDuration);
     let state = await this.adapter.getStateAsync(this.id + import_suffixes.Suffixes.soundType);
     if (state && state.val !== null && state.val >= 0) {
       this.soundToPlay = state.val;
