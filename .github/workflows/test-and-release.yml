@@ -43,7 +43,9 @@ jobs:
     strategy:
       matrix:
         node-version: [22.x, 24.x, 26.x]
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        # macos-latest is removed for now: GitHub currently has too few macOS runners, the jobs wait for hours
+        # and fail without running. Add it again when the runners are available.
+        os: [ubuntu-latest, windows-latest]
 
     steps:
       - uses: ioBroker/testing-action-adapter@v1
