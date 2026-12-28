@@ -115,8 +115,11 @@ export class AutoDetector {
      */
     async onDetection(entry: { ip: string; name: string; ptrData: string; txt: string[] | undefined }): Promise<void> {
         const alreadyDetected = this.detectedDevices[entry.ip];
+        //websocket devices announce their MAC in the TXT record. Only without it, a login (with an invalid PIN) is
+        //needed to get the MAC. Avoid that if possible: the device locks itself after too many invalid logins.
+        const txtHasMac = !!entry.txt?.some(pair => pair.toLowerCase().startsWith('mac='));
         //already identified websocket devices need no new login, only the IP check below.
-        if (entry.name === WEBSOCKET_SERVICE && !alreadyDetected?.mac) {
+        if (entry.name === WEBSOCKET_SERVICE && !alreadyDetected?.mac && !txtHasMac) {
             this.adapter.log.debug(`Maybe detected websocket device on ${entry.ip}`);
             //get model:
             const model = entry.ptrData ? entry.ptrData.substring(0, 8) : '';
