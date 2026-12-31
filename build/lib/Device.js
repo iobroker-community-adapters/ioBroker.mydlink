@@ -191,7 +191,11 @@ class Device extends import_DeviceInfo.DeviceInfo {
         this.adapter.log.debug(`${this.name} successfully logged in: ${loginResult}`);
         this.loggedIn = true;
         this.loginErrorPrinted = false;
+        if (!this.isWebsocket || this.loginProblem === "loginRefused") {
+          this.loginProblem = "";
+        }
       } else {
+        this.loginProblem = "pinRejected";
         if (!this.loginErrorPrinted) {
           this.loginErrorPrinted = true;
           this.loggedIn = false;
@@ -206,6 +210,7 @@ class Device extends import_DeviceInfo.DeviceInfo {
     } catch (e) {
       this.adapter.log.debug(`Login error: ${e.stack}`);
       if (e.code === 34) {
+        this.loginProblem = this.loginProblem || "loginRefused";
         this.blockLogin(
           `${this.name} refuses logins, because it got too many invalid device tokens. Please check the PIN and other programs that access the device (e.g. old versions of this adapter). Will try again in 10 minutes.`
         );
@@ -302,6 +307,9 @@ class Device extends import_DeviceInfo.DeviceInfo {
           await this.adapter.setState(this.id + import_suffixes.Suffixes.reachable, this.ready, true);
           await this.adapter.setState(this.id + import_suffixes.Suffixes.unreachable, !this.ready, true);
         } catch (e) {
+          if (this.isWebsocket && processNetworkError(e) === 403) {
+            this.loginProblem = "pinRejected";
+          }
           this.adapter.log.error(`${this.name} could not identify device: ${e.stack}`);
         }
       }

@@ -177,7 +177,11 @@ class AutoDetector {
         const oldDevice = this.adapter.devices.find((d) => d.mac === device.mac);
         if (oldDevice) {
           if (device.type && oldDevice.model !== device.type) {
+            const wasGuessed = oldDevice.isWebsocket && oldDevice.model === import_WebSocketDevice.GUESSED_MODEL;
             oldDevice.model = device.type;
+            if (wasGuessed) {
+              await this.adapter.updateDeviceModel(oldDevice.mac, device.type);
+            }
           }
           if (device.ip !== oldDevice.ip) {
             await this.checkIpChange(oldDevice, device.ip);

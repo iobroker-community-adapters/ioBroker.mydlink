@@ -18,9 +18,11 @@ var __copyProps = (to, from, except, desc) => {
 var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
 var DeviceInfo_exports = {};
 __export(DeviceInfo_exports, {
-  DeviceInfo: () => DeviceInfo
+  DeviceInfo: () => DeviceInfo,
+  MISSING_PIN: () => MISSING_PIN
 });
 module.exports = __toCommonJS(DeviceInfo_exports);
+const MISSING_PIN = "INVALID";
 class DeviceInfo {
   /**
    * ip of device, might change in dhcp setups
@@ -63,6 +65,11 @@ class DeviceInfo {
    */
   loginBlockedUntil = 0;
   /**
+   * Problem with the login that the user has to solve. Reported to the system health of admin.
+   * pinRejected: device does not accept the PIN. loginRefused: device is locked, because of too many invalid logins.
+   */
+  loginProblem = "";
+  /**
    * Should we poll? If so, how often?
    */
   pollInterval = 3e4;
@@ -101,11 +108,12 @@ class DeviceInfo {
    */
   constructor(ip, pin) {
     this.ip = ip;
-    this.pin = pin || "INVALID";
+    this.pin = pin || MISSING_PIN;
   }
 }
 // Annotate the CommonJS export names for ESM import in node:
 0 && (module.exports = {
-  DeviceInfo
+  DeviceInfo,
+  MISSING_PIN
 });
 //# sourceMappingURL=DeviceInfo.js.map

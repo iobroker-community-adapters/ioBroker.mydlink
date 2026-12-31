@@ -27,6 +27,8 @@ var import_autoDetect = require("./lib/autoDetect");
 var import_TableDevice = require("./lib/TableDevice");
 var import_DeviceFactory = require("./lib/DeviceFactory");
 var import_DeviceManagement = require("./lib/DeviceManagement");
+var import_help = require("./lib/help");
+var import_health = require("./lib/health");
 var import_Config = require("./lib/Config");
 class Mydlink extends utils.Adapter {
   /**
@@ -62,6 +64,7 @@ class Mydlink extends utils.Adapter {
     });
     this.on("ready", this.onReady.bind(this));
     this.on("stateChange", this.onStateChange.bind(this));
+    this.on("message", this.onMessage.bind(this));
     this.on("unload", this.onUnload.bind(this));
     this.deviceManagement = new import_DeviceManagement.MydlinkDeviceManagement(this);
   }
@@ -126,6 +129,21 @@ class Mydlink extends utils.Adapter {
     const configDevice = this.configDevices.find((d) => d.mac && (0, import_TableDevice.normalizeMac)(d.mac) === mac);
     if (configDevice && configDevice.ip !== ip) {
       await this.saveConfigDevices(this.configDevices.map((d) => d === configDevice ? { ...d, ip } : d));
+    }
+  }
+  /**
+   * Store new model of a device in config. Changing the config restarts the adapter.
+   *
+   * @param mac MAC of the device
+   * @param model new model
+   */
+  async updateDeviceModel(mac, model) {
+    const configDevice = this.configDevices.find((d) => d.mac && (0, import_TableDevice.normalizeMac)(d.mac) === mac);
+    if (configDevice && configDevice.model !== model) {
+      this.log.info(
+        `${configDevice.name || mac} is a ${model}, not a ${configDevice.model}. Updating config, adapter will restart.`
+      );
+      await this.saveConfigDevices(this.configDevices.map((d) => d === configDevice ? { ...d, model } : d));
     }
   }
   /**
@@ -311,6 +329,33 @@ class Mydlink extends utils.Adapter {
     } catch (e) {
       this.log.error(`Error during unload: ${e}`);
       callback();
+    }
+  }
+  /**
+   * Is called if the instance receives a message. The messages of the device manager (dm:*) are answered by
+   * deviceManagement.
+   *
+   * @param obj the message
+   */
+  onMessage(obj) {
+    if (!obj?.command || obj.command.startsWith("dm:")) {
+      return;
+    }
+    const respond = (answer) => {
+      if (obj.callback) {
+        this.sendTo(obj.from, obj.command, answer, obj.callback);
+      }
+    };
+    switch (obj.command) {
+      case "help":
+        respond({ help: import_help.HELP, commands: import_help.COMMANDS });
+        break;
+      case "getHealth":
+        respond((0, import_health.getHealthFindings)(this.devices, this.namespace));
+        break;
+      default:
+        respond({ error: `Unknown command: ${obj.command}` });
+        break;
     }
   }
   /**

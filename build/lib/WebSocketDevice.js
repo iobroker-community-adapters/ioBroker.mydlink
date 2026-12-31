@@ -28,6 +28,7 @@ var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__ge
 var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
 var WebSocketDevice_exports = {};
 __export(WebSocketDevice_exports, {
+  GUESSED_MODEL: () => GUESSED_MODEL,
   WebSocketDevice: () => WebSocketDevice
 });
 module.exports = __toCommonJS(WebSocketDevice_exports);
@@ -37,6 +38,7 @@ var import_axios = __toESM(require("axios"));
 var import_dlink_websocketclient = __toESM(require("dlink_websocketclient"));
 var import_node_util = require("node:util");
 const MAX_INVALID_TOKENS = 3;
+const GUESSED_MODEL = "DSP-W118";
 class WebSocketDevice extends import_Device.Device {
   client;
   numSockets = 1;
@@ -131,11 +133,18 @@ class WebSocketDevice extends import_Device.Device {
           const val = await this.client.state(0);
           await this.adapter.setStateChangedAsync(this.id + import_suffixes.Suffixes.state, val, true);
         }
-        this.invalidTokens = 0;
+        this.onTokenAccepted();
       } catch (e) {
         await this.handleNetworkError(e);
       }
     }
+  }
+  /**
+   * Device answered an authenticated request, so the PIN is right.
+   */
+  onTokenAccepted() {
+    this.invalidTokens = 0;
+    this.loginProblem = "";
   }
   /**
    * Counts invalid device tokens. The device locks itself after 10 invalid tokens within 10 minutes, so stop before
@@ -146,6 +155,7 @@ class WebSocketDevice extends import_Device.Device {
     this.invalidTokens += 1;
     if (this.invalidTokens >= MAX_INVALID_TOKENS) {
       this.invalidTokens = 0;
+      this.loginProblem = "pinRejected";
       this.blockLogin(
         `${this.name} rejected the device token ${MAX_INVALID_TOKENS} times in a row, probably the PIN is wrong. Will try again in 10 minutes, so the device does not lock itself.`
       );
@@ -227,7 +237,7 @@ class WebSocketDevice extends import_Device.Device {
       }
       try {
         const newVal = await this.client.switch(state.val, socket);
-        this.invalidTokens = 0;
+        this.onTokenAccepted();
         this.adapter.log.debug(`Switched Socket ${socket} of ${this.name} ${state.val ? "on" : "off"}.`);
         await this.adapter.setState(id, newVal, true);
       } catch (e) {
@@ -287,8 +297,8 @@ class WebSocketDevice extends import_Device.Device {
       const code = await this.handleNetworkError(e);
       console.log(`Got code: ${code}`);
       if (code === "ECONNREFUSED") {
-        this.adapter.log.debug("Failed to identify -> for now assume W118, because that one is nasty.");
-        recievedModel = "DSP-W118";
+        recievedModel = this.model || this.adapter.autoDetector?.detectedDevices[this.ip]?.type || GUESSED_MODEL;
+        this.adapter.log.debug(`${this.name} has no web server, assuming model ${recievedModel}.`);
       }
     }
     if (recievedModel && recievedModel !== this.model) {
@@ -311,11 +321,13 @@ class WebSocketDevice extends import_Device.Device {
       const state = await this.client.state();
       await this.adapter.setStateChangedAsync(this.id + import_suffixes.Suffixes.state, state, true);
     }
+    this.onTokenAccepted();
     return superResult;
   }
 }
 // Annotate the CommonJS export names for ESM import in node:
 0 && (module.exports = {
+  GUESSED_MODEL,
   WebSocketDevice
 });
 //# sourceMappingURL=WebSocketDevice.js.map
