@@ -216,7 +216,12 @@ export abstract class Device extends DeviceInfo {
                 this.adapter.log.debug(`${this.name} successfully logged in: ${loginResult}`);
                 this.loggedIn = true;
                 this.loginErrorPrinted = false;
+                //websocket devices accept every login, a wrong PIN is only rejected with the first request.
+                if (!this.isWebsocket || this.loginProblem === 'loginRefused') {
+                    this.loginProblem = '';
+                }
             } else {
+                this.loginProblem = 'pinRejected';
                 if (!this.loginErrorPrinted) {
                     this.loginErrorPrinted = true;
                     this.loggedIn = false;
@@ -232,6 +237,8 @@ export abstract class Device extends DeviceInfo {
             this.adapter.log.debug(`Login error: ${e.stack}`);
 
             if (e.code === 34) {
+                //a rejected PIN is the more precise reason, keep it.
+                this.loginProblem = this.loginProblem || 'loginRefused';
                 //websocket devices lock themselves after 10 invalid device tokens within 10 minutes.
                 this.blockLogin(
                     `${this.name} refuses logins, because it got too many invalid device tokens. Please check the PIN and other programs that access the device (e.g. old versions of this adapter). Will try again in 10 minutes.`,
@@ -354,6 +361,10 @@ export abstract class Device extends DeviceInfo {
                     await this.adapter.setState(this.id + Suffixes.reachable, this.ready, true);
                     await this.adapter.setState(this.id + Suffixes.unreachable, !this.ready, true);
                 } catch (e: any) {
+                    //login worked just now, so the token is not outdated -> the PIN is wrong.
+                    if (this.isWebsocket && processNetworkError(e) === 403) {
+                        this.loginProblem = 'pinRejected';
+                    }
                     this.adapter.log.error(`${this.name} could not identify device: ${e.stack}`);
                 }
             }

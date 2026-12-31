@@ -51,6 +51,18 @@ Every change of the configuration restarts the adapter.
 
 The adapter does not interfere with the use of the app.
 
+#### Messages for scripts and AI agents
+The adapter answers the message `help` with a description of its messages and states for AI agents and script authors: `sendTo('mydlink.0', 'help', {}, answer => log(answer.help));`
+
+#### System health
+Admin shows problems with the login to enabled devices on its page "System health" (message `getHealth`, needs admin newer than 8.3.30):
+
+| Finding | Meaning | What to do |
+| --- | --- | --- |
+| `pinMissing` | No PIN is stored for the device. | Enter the PIN in the device manager. |
+| `pinRejected` | The device does not accept the PIN. | Correct the PIN in the device manager. |
+| `loginRefused` | The device is locked, because it got too many invalid logins. The adapter tries again every 10 minutes. | Check the PIN and other programs that access the device. |
+
 ## Setup of DSP-W115
 
 DSP-W115 and other *newer* devices use a completely different protocol and a different setup. There are two ways to use them.

@@ -110,3 +110,58 @@ describe('WebSocketDevice => login lock', () => {
         expect(device.loginBlockedUntil).to.equal(0);
     });
 });
+
+describe('WebSocketDevice => problems for the system health', () => {
+    /**
+     * Creates a device that is identified without network.
+     *
+     * @param client fake client methods
+     */
+    function createIdentifiedDevice(client: Record<string, any>): WebSocketDevice {
+        const { device } = createDevice({ on: () => {}, isDeviceReady: () => true, ...client });
+        device.pollInterval = 0;
+        return device;
+    }
+
+    it('reports a rejected PIN, if the first request after login is refused', async () => {
+        const device = createIdentifiedDevice({ login: () => Promise.resolve(true) });
+        device.identify = () => Promise.reject(apiError(403));
+        await device.start();
+        expect(device.loginProblem).to.equal('pinRejected');
+
+        //login alone proves nothing, these devices accept every login.
+        await device.login();
+        expect(device.loginProblem).to.equal('pinRejected');
+    });
+
+    it('reports no rejected PIN for other errors', async () => {
+        const device = createIdentifiedDevice({ login: () => Promise.resolve(true) });
+        device.identify = () => Promise.reject(apiError(500));
+        await device.start();
+        expect(device.loginProblem).to.equal('');
+    });
+
+    it('clears the rejected PIN after a successful request', async () => {
+        const device = createIdentifiedDevice({
+            login: () => Promise.resolve(true),
+            state: () => Promise.resolve(true),
+        });
+        device.identified = true;
+        device.loginProblem = 'pinRejected';
+        await device.onInterval();
+        expect(device.loginProblem).to.equal('');
+    });
+
+    it('reports a locked device until it accepts logins again', async () => {
+        let locked = true;
+        const device = createIdentifiedDevice({
+            login: () => (locked ? Promise.reject(apiError(34)) : Promise.resolve(true)),
+        });
+        await device.login();
+        expect(device.loginProblem).to.equal('loginRefused');
+        locked = false;
+        device.loginBlockedUntil = 0;
+        await device.login();
+        expect(device.loginProblem).to.equal('');
+    });
+});

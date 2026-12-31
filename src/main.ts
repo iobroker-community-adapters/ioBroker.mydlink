@@ -13,6 +13,8 @@ import type { TableDevice } from './lib/TableDevice';
 import { normalizeMac, sanitizeTableDevice } from './lib/TableDevice';
 import { createDevice, createFromTable } from './lib/DeviceFactory';
 import { MydlinkDeviceManagement } from './lib/DeviceManagement';
+import { COMMANDS, HELP } from './lib/help';
+import { getHealthFindings } from './lib/health';
 import type { MydlinkConfig } from './lib/Config';
 import {
     CONFIG_VERSION,
@@ -64,6 +66,7 @@ class Mydlink extends utils.Adapter {
         });
         this.on('ready', this.onReady.bind(this));
         this.on('stateChange', this.onStateChange.bind(this));
+        this.on('message', this.onMessage.bind(this));
         this.on('unload', this.onUnload.bind(this));
         this.deviceManagement = new MydlinkDeviceManagement(this);
     }
@@ -357,6 +360,35 @@ class Mydlink extends utils.Adapter {
         } catch (e: any) {
             this.log.error(`Error during unload: ${e}`);
             callback();
+        }
+    }
+
+    /**
+     * Is called if the instance receives a message. The messages of the device manager (dm:*) are answered by
+     * deviceManagement.
+     *
+     * @param obj the message
+     */
+    private onMessage(obj: ioBroker.Message): void {
+        if (!obj?.command || obj.command.startsWith('dm:')) {
+            return;
+        }
+        const respond = (answer: ioBroker.HelpAnswer | ioBroker.HealthAnswer | { error: string }): void => {
+            if (obj.callback) {
+                this.sendTo(obj.from, obj.command, answer, obj.callback);
+            }
+        };
+
+        switch (obj.command) {
+            case 'help':
+                respond({ help: HELP, commands: COMMANDS });
+                break;
+            case 'getHealth':
+                respond(getHealthFindings(this.devices, this.namespace));
+                break;
+            default:
+                respond({ error: `Unknown command: ${obj.command}` });
+                break;
         }
     }
 

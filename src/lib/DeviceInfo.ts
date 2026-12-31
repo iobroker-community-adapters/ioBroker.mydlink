@@ -1,4 +1,9 @@
 /**
+ * PIN of devices without a PIN in the configuration.
+ */
+export const MISSING_PIN = 'INVALID';
+
+/**
  * Information about a device.
  */
 export class DeviceInfo {
@@ -44,6 +49,11 @@ export class DeviceInfo {
      */
     loginBlockedUntil = 0;
     /**
+     * Problem with the login that the user has to solve. Reported to the system health of admin.
+     * pinRejected: device does not accept the PIN. loginRefused: device is locked, because of too many invalid logins.
+     */
+    loginProblem: '' | 'pinRejected' | 'loginRefused' = '';
+    /**
      * Should we poll? If so, how often?
      */
     pollInterval = 30000;
@@ -84,6 +94,6 @@ export class DeviceInfo {
      */
     constructor(ip: string, pin: string) {
         this.ip = ip;
-        this.pin = pin || 'INVALID';
+        this.pin = pin || MISSING_PIN;
     }
 }

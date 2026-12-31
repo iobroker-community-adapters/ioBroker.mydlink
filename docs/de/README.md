@@ -60,6 +60,18 @@ Jede Änderung der Konfiguration startet den Adapter neu.
 
 Für alte Geräte stört die Nutzung des Adapters die Nutzung der App nicht. Für neuere Geräte, wie die DSP-W115 ist das etwas anders, siehe unten.
 
+#### Nachrichten für Skripte und KI-Agenten
+Der Adapter beantwortet die Nachricht `help` mit einer Beschreibung seiner Nachrichten und States (auf Englisch) für KI-Agenten und Skriptautoren: `sendTo('mydlink.0', 'help', {}, answer => log(answer.help));`
+
+#### Systemzustand
+Admin zeigt Probleme mit der Anmeldung an aktivierten Geräten auf der Seite "Systemzustand" (Nachricht `getHealth`, benötigt Admin neuer als 8.3.30):
+
+| Meldung | Bedeutung | Was tun? |
+| --- | --- | --- |
+| `pinMissing` | Für das Gerät ist keine PIN gespeichert. | PIN im Gerätemanager eingeben. |
+| `pinRejected` | Das Gerät akzeptiert die PIN nicht. | PIN im Gerätemanager korrigieren. |
+| `loginRefused` | Das Gerät ist gesperrt, weil es zu viele ungültige Anmeldungen gab. Der Adapter versucht es alle 10 Minuten erneut. | PIN prüfen und andere Programme, die auf das Gerät zugreifen. |
+
 ## Einrichten des DSP-W115
 
 Der DSP-W115 und andere *neuere* Geräte nutzen ein völlig anderes Protokoll als die änteren.

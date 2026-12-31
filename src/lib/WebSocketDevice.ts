@@ -117,11 +117,19 @@ export class WebSocketDevice extends Device {
                     const val = (await this.client.state(0)) as boolean;
                     await this.adapter.setStateChangedAsync(this.id + Suffixes.state, val, true);
                 }
-                this.invalidTokens = 0;
+                this.onTokenAccepted();
             } catch (e) {
                 await this.handleNetworkError(e);
             }
         }
+    }
+
+    /**
+     * Device answered an authenticated request, so the PIN is right.
+     */
+    private onTokenAccepted(): void {
+        this.invalidTokens = 0;
+        this.loginProblem = '';
     }
 
     /**
@@ -133,6 +141,7 @@ export class WebSocketDevice extends Device {
         this.invalidTokens += 1;
         if (this.invalidTokens >= MAX_INVALID_TOKENS) {
             this.invalidTokens = 0;
+            this.loginProblem = 'pinRejected';
             this.blockLogin(
                 `${this.name} rejected the device token ${MAX_INVALID_TOKENS} times in a row, probably the PIN is wrong. Will try again in 10 minutes, so the device does not lock itself.`,
             );
@@ -224,7 +233,7 @@ export class WebSocketDevice extends Device {
             }
             try {
                 const newVal = await this.client.switch(state.val, socket);
-                this.invalidTokens = 0;
+                this.onTokenAccepted();
                 this.adapter.log.debug(`Switched Socket ${socket} of ${this.name} ${state.val ? 'on' : 'off'}.`);
                 await this.adapter.setState(id, newVal, true);
             } catch (e: any) {
@@ -319,6 +328,7 @@ export class WebSocketDevice extends Device {
             const state = (await this.client.state()) as boolean;
             await this.adapter.setStateChangedAsync(this.id + Suffixes.state, state, true);
         }
+        this.onTokenAccepted();
 
         return superResult;
     }
