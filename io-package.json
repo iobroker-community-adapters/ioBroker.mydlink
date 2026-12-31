@@ -3,6 +3,19 @@
     "name": "mydlink",
     "version": "2.1.1",
     "news": {
+      "2.2.0": {
+        "en": "Motion detector (DCH-S150) and siren can be restarted every x hours.\nNo false motion after a restart of the motion detector.\nAdmin shows wrong PINs in the system health.\nFixed: DSP-W115 and DSP-W245 were sometimes stored as DSP-W118.\nNode.js 22.22.2 or newer is required.",
+        "de": "Bewegungsmelder (DCH-S150) und Sirene lassen sich alle x Stunden neu starten.\nKeine falsche Bewegung mehr nach einem Neustart des Bewegungsmelders.\nAdmin zeigt falsche PINs im Systemzustand an.\nBehoben: DSP-W115 und DSP-W245 wurden manchmal als DSP-W118 gespeichert.\nNode.js 22.22.2 oder neuer wird benötigt.",
+        "ru": "Датчик движения (DCH-S150) и сирену можно перезапускать каждые x часов.\nНет ложного движения после перезапуска датчика движения.\nAdmin показывает неверные PIN-коды в состоянии системы.\nИсправлено: DSP-W115 и DSP-W245 иногда сохранялись как DSP-W118.\nТребуется Node.js 22.22.2 или новее.",
+        "pt": "O detector de movimento (DCH-S150) e a sirene podem ser reiniciados a cada x horas.\nSem movimento falso após reiniciar o detector de movimento.\nO Admin mostra PINs incorretos na integridade do sistema.\nCorrigido: DSP-W115 e DSP-W245 às vezes eram salvos como DSP-W118.\nÉ necessário Node.js 22.22.2 ou mais recente.",
+        "nl": "Bewegingsmelder (DCH-S150) en sirene kunnen elke x uur opnieuw worden gestart.\nGeen valse beweging meer na een herstart van de bewegingsmelder.\nAdmin toont verkeerde pincodes in de systeemstatus.\nOpgelost: DSP-W115 en DSP-W245 werden soms opgeslagen als DSP-W118.\nNode.js 22.22.2 of nieuwer is vereist.",
+        "fr": "Le détecteur de mouvement (DCH-S150) et la sirène peuvent être redémarrés toutes les x heures.\nPlus de faux mouvement après un redémarrage du détecteur de mouvement.\nAdmin affiche les codes PIN erronés dans l'état du système.\nCorrigé : DSP-W115 et DSP-W245 étaient parfois enregistrés comme DSP-W118.\nNode.js 22.22.2 ou plus récent est requis.",
+        "it": "Il sensore di movimento (DCH-S150) e la sirena possono essere riavviati ogni x ore.\nNessun falso movimento dopo un riavvio del sensore di movimento.\nAdmin mostra i PIN errati nello stato del sistema.\nCorretto: DSP-W115 e DSP-W245 a volte venivano salvati come DSP-W118.\nÈ richiesto Node.js 22.22.2 o successivo.",
+        "es": "El detector de movimiento (DCH-S150) y la sirena se pueden reiniciar cada x horas.\nSin movimiento falso tras reiniciar el detector de movimiento.\nAdmin muestra los PIN incorrectos en el estado del sistema.\nCorregido: DSP-W115 y DSP-W245 a veces se guardaban como DSP-W118.\nSe requiere Node.js 22.22.2 o posterior.",
+        "pl": "Czujnik ruchu (DCH-S150) i syrenę można uruchamiać ponownie co x godzin.\nBrak fałszywego ruchu po ponownym uruchomieniu czujnika ruchu.\nAdmin pokazuje błędne kody PIN w stanie systemu.\nNaprawiono: DSP-W115 i DSP-W245 były czasami zapisywane jako DSP-W118.\nWymagany jest Node.js 22.22.2 lub nowszy.",
+        "uk": "Датчик руху (DCH-S150) і сирену можна перезапускати кожні x годин.\nНемає хибного руху після перезапуску датчика руху.\nAdmin показує неправильні PIN-коди у стані системи.\nВиправлено: DSP-W115 і DSP-W245 іноді зберігалися як DSP-W118.\nПотрібен Node.js 22.22.2 або новіший.",
+        "zh-cn": "移动侦测器 (DCH-S150) 和警报器可以每 x 小时重启一次。\n移动侦测器重启后不再误报移动。\nAdmin 在系统健康状态中显示错误的 PIN 码。\n已修复：DSP-W115 和 DSP-W245 有时被保存为 DSP-W118。\n需要 Node.js 22.22.2 或更高版本。"
+      },
       "2.1.1": {
         "en": "Updated dependencies. Node.js 22.19 or newer is required.",
         "de": "Abhängigkeiten aktualisiert. Node.js 22.19 oder neuer wird benötigt.",
