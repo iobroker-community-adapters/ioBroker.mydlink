@@ -1,4 +1,6 @@
 import { expect } from 'chai';
+import { createServer } from 'node:net';
+import type { AddressInfo } from 'node:net';
 import { WebSocketDevice } from './WebSocketDevice';
 import type { Mydlink } from './mydlink';
 
@@ -163,5 +165,47 @@ describe('WebSocketDevice => problems for the system health', () => {
         device.loginBlockedUntil = 0;
         await device.login();
         expect(device.loginProblem).to.equal('');
+    });
+});
+
+describe('WebSocketDevice => identify without web server', () => {
+    /**
+     * Identifies a device whose web server refuses connections.
+     *
+     * @param model configured model
+     * @param detectedModel model found by auto detection
+     * @returns model after identification
+     */
+    async function identify(model: string, detectedModel?: string): Promise<string> {
+        const { device } = createDevice({
+            getDeviceId: () => '180F76CC6C09',
+            state: () => Promise.resolve(true),
+        });
+        //port that was just closed -> ECONNREFUSED.
+        const server = createServer();
+        await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve));
+        const port = (server.address() as AddressInfo).port;
+        await new Promise(resolve => server.close(resolve));
+
+        device.ip = `127.0.0.1:${port}`;
+        device.model = model;
+        device.createObjects = () => Promise.resolve();
+        (device.adapter as any).autoDetector = {
+            detectedDevices: detectedModel ? { [device.ip]: { type: detectedModel } } : {},
+        };
+        await device.identify().catch(e => expect(e.name).to.equal('WRONGMODEL'));
+        return device.model;
+    }
+
+    it('keeps the configured model', async () => {
+        expect(await identify('DSP-W245')).to.equal('DSP-W245');
+    });
+
+    it('uses the model of the auto detection', async () => {
+        expect(await identify('', 'DSP-W245')).to.equal('DSP-W245');
+    });
+
+    it('assumes DSP-W118, if nothing is known', async () => {
+        expect(await identify('')).to.equal('DSP-W118');
     });
 });

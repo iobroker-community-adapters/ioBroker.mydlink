@@ -144,6 +144,22 @@ class Mydlink extends utils.Adapter {
     }
 
     /**
+     * Store new model of a device in config. Changing the config restarts the adapter.
+     *
+     * @param mac MAC of the device
+     * @param model new model
+     */
+    async updateDeviceModel(mac: string, model: string): Promise<void> {
+        const configDevice = this.configDevices.find(d => d.mac && normalizeMac(d.mac) === mac);
+        if (configDevice && configDevice.model !== model) {
+            this.log.info(
+                `${configDevice.name || mac} is a ${model}, not a ${configDevice.model}. Updating config, adapter will restart.`,
+            );
+            await this.saveConfigDevices(this.configDevices.map(d => (d === configDevice ? { ...d, model } : d)));
+        }
+    }
+
+    /**
      * Logs in to a device and identifies it. Used to add a new device.
      *
      * @param ip IP of the device

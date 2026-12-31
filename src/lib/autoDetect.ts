@@ -6,7 +6,7 @@ import type { RemoteInfo } from 'node:dgram';
 
 import type { Device } from './Device';
 import { SoapDevice } from './soapDevice';
-import { WebSocketDevice } from './WebSocketDevice';
+import { GUESSED_MODEL, WebSocketDevice } from './WebSocketDevice';
 import { normalizeMac } from './TableDevice';
 
 const SOAP_SERVICE = '_dhnap._tcp.local';
@@ -210,7 +210,12 @@ export class AutoDetector {
                 if (oldDevice) {
                     //update model, if differs.
                     if (device.type && oldDevice.model !== device.type) {
+                        const wasGuessed = oldDevice.isWebsocket && oldDevice.model === GUESSED_MODEL;
                         oldDevice.model = device.type;
+                        if (wasGuessed) {
+                            //old versions stored the guessed model -> DSP-W245 had only one socket.
+                            await this.adapter.updateDeviceModel(oldDevice.mac, device.type);
+                        }
                     }
                     //found device we already know. Let's check ip.
                     if (device.ip !== oldDevice.ip) {

@@ -11,6 +11,11 @@ import { format } from 'node:util';
 const MAX_INVALID_TOKENS = 3;
 
 /**
+ * Model that is assumed, if a device does not tell its model.
+ */
+export const GUESSED_MODEL = 'DSP-W118';
+
+/**
  * Class for WebSocket based devices, i.e. newer ones.
  */
 export class WebSocketDevice extends Device {
@@ -299,8 +304,11 @@ export class WebSocketDevice extends Device {
             const code = await this.handleNetworkError(e);
             console.log(`Got code: ${code}`);
             if (code === 'ECONNREFUSED') {
-                this.adapter.log.debug('Failed to identify -> for now assume W118, because that one is nasty.');
-                recievedModel = 'DSP-W118';
+                //DSP-W118 has no web server, but DSP-W115 and DSP-W245 do not always run it, either. So only guess, if
+                //the model is not known from the configuration or the auto detection.
+                recievedModel =
+                    this.model || this.adapter.autoDetector?.detectedDevices[this.ip]?.type || GUESSED_MODEL;
+                this.adapter.log.debug(`${this.name} has no web server, assuming model ${recievedModel}.`);
             }
         }
 

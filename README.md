@@ -104,6 +104,7 @@ DSP-W115 and other *newer* devices use a completely different protocol and a dif
 - (Garfonso) Auto detection takes MAC and model of websocket devices from mDNS and no longer logs in with an invalid PIN
 - (Garfonso) Added the message `help`: a description of messages and states for AI agents and scripts
 - (Garfonso) Added the message `getHealth`: the system health of admin shows missing and rejected PINs and locked devices
+- (Garfonso) Fixed: DSP-W115 and DSP-W245 were stored as DSP-W118, if their web server was not running (DSP-W245 lost its 4 sockets). Wrong models are corrected
 
 ### 2.1.1 (2026-12-15)
 - (copilot) Adapter requires node.js >= 22.19.0 now

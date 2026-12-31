@@ -42,6 +42,26 @@ describe('AutoDetector', () => {
         expect(debug.some(message => message.startsWith('Maybe detected websocket device'))).to.equal(false);
     });
 
+    it('corrects a guessed model of a configured websocket device in the configuration', async () => {
+        const { detector } = createDetector();
+        const updates: string[][] = [];
+        const device = { mac: '74:DA:DA:5F:A8:E7', ip: '192.0.2.187', model: 'DSP-W118', isWebsocket: true };
+        detector.adapter.devices = [device as any];
+        detector.adapter.updateDeviceModel = (...args) => {
+            updates.push(args);
+            return Promise.resolve();
+        };
+        const entry = {
+            ip: '192.0.2.187',
+            name: '_dcp._tcp.local',
+            ptrData: 'DSP-W245-A8E7._dcp._tcp.local',
+            txt: ['mac=74DADA5FA8E7', 'model=DSP-W245'],
+        };
+        await detector.onDetection(entry);
+        await detector.onDetection(entry);
+        expect(updates).to.deep.equal([['74:DA:DA:5F:A8:E7', 'DSP-W245']]);
+    });
+
     it('detects HNAP devices that announce mydlink=true', async () => {
         const { detector } = createDetector();
         await detector.onDetection({
