@@ -48,6 +48,7 @@ Einstellungen eines Geräts:
 <tr><td>Poll interval (in ms)</td><td>Poll interval<br /> Auf 0 setzen um polling abzuschalten. <br /><b>Empfehlung:</b> Nutze ein kurzes Intervall für Bewegungsmelder und ein längeres für Steckdosen.</td></tr>
 <tr><td>enable</td><td>Wenn hier kein Haken ist, wird das Gerät nicht angesprochen.<br />So können Geräte, die eine Zeitlang nicht eingesteckt sind (z.B. für Weihnachtsdeko) einfach deaktiviert werden und der Adapter meldet keine Fehler im log.</td></tr>
 <tr><td>NTP-Server</td><td>Nur ältere Geräte wie DSP-W215 und DCH-S150: Zeitserver, der auf dem Gerät eingestellt wird. Leer lässt die Einstellung des Geräts unverändert.<br />Diese Geräte nutzen ntp1.dlink.com. Ohne richtige Uhrzeit stimmen die Zeitstempel des Bewegungsmelders nicht, ein lokaler Zeitserver (z.B. der Router) ist daher eine gute Wahl.</td></tr>
+<tr><td>Neustart alle x Stunden</td><td>Nur DCH-S150 und DCH-S220: startet das Gerät regelmäßig neu, 0 schaltet das ab (Standard). Ein Bewegungsmelder kann nach ein paar Tagen aufhören zu reagieren und muss dann aus- und wieder eingesteckt werden. Ein regelmäßiger Neustart, z.B. alle 24 Stunden, soll das verhindern; ein Gerät, das schon nicht mehr reagiert, holt er nicht zurück.<br />Das Gerät ist dabei etwa eine Minute offline und erkennt keine Bewegung. Der State <code>nextReboot</code> zeigt den Zeitpunkt des nächsten Neustarts. Für die DSP-W215 gibt es die Einstellung nicht, weil sie während des Neustarts den Strom abschaltet.</td></tr>
 </table>
 
 #### Einstellungen des Bewegungsmelders (DCH-S150)

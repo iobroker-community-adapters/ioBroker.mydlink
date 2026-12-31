@@ -29,5 +29,7 @@
     "pin": "PIN",
     "pollInterval": "Pollinginterval",
     "ntpServer": "NTP-server",
-    "ntpServerHelp": "Tijdserver die op het apparaat wordt ingesteld. Leeg: instelling van het apparaat behouden. Oude apparaten gebruiken ntp1.dlink.com."
+    "ntpServerHelp": "Tijdserver die op het apparaat wordt ingesteld. Leeg: instelling van het apparaat behouden. Oude apparaten gebruiken ntp1.dlink.com.",
+    "rebootInterval": "Elke x uur herstarten",
+    "rebootIntervalHelp": "Start het apparaat regelmatig opnieuw, voor het geval het na enige tijd niet meer reageert. 0: uit. Het apparaat is dan ongeveer een minuut offline."
 }

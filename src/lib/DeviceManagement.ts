@@ -320,6 +320,15 @@ export class MydlinkDeviceManagement extends DeviceManagement<Mydlink> {
         if (!device.isWebsocket) {
             schema.items.ntpServer = { type: 'text', label: t('ntpServer'), help: t('ntpServerHelp'), ...FULL_WIDTH };
         }
+        if (device.canAutoReboot) {
+            schema.items.rebootInterval = {
+                type: 'number',
+                label: t('rebootInterval'),
+                help: t('rebootIntervalHelp'),
+                min: 0,
+                ...FULL_WIDTH,
+            };
+        }
         const data = await context.showForm(schema, {
             data: {
                 name: device.name,
@@ -327,6 +336,7 @@ export class MydlinkDeviceManagement extends DeviceManagement<Mydlink> {
                 pin: device.pin,
                 pollInterval: device.pollInterval,
                 ntpServer: device.ntpServer,
+                rebootInterval: device.rebootInterval,
             },
             title: t('dmEditDevice'),
         });
@@ -347,6 +357,13 @@ export class MydlinkDeviceManagement extends DeviceManagement<Mydlink> {
         device.pollInterval = Number.isFinite(pollInterval) && pollInterval >= 0 ? pollInterval : device.pollInterval;
         if (!device.isWebsocket) {
             device.ntpServer = String(data.ntpServer ?? '').trim();
+        }
+        if (device.canAutoReboot) {
+            const wasActive = device.rebootInterval > 0;
+            device.rebootInterval = Math.max(0, Math.round(Number(data.rebootInterval))) || 0;
+            if (wasActive && !device.rebootInterval) {
+                await this.adapter.delObjectAsync(device.id + Suffixes.nextReboot);
+            }
         }
         this.scheduleSave();
         return { refresh: 'devices' };

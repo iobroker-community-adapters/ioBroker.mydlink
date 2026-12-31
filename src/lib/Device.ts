@@ -267,7 +267,7 @@ export abstract class Device extends DeviceInfo {
     /**
      * If no polling takes place, login needs to be retried here.
      */
-    private scheduleRetryWithoutPolling(): void {
+    protected scheduleRetryWithoutPolling(): void {
         if (!this.pollInterval && this.model) {
             this.schedule(() => this.start(), Math.max(10000, this.loginBlockedUntil - Date.now()));
         }

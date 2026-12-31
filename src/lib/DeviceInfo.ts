@@ -78,6 +78,14 @@ export class DeviceInfo {
      * NTP server to set on the device (only HNAP devices). Empty: keep setting of the device.
      */
     ntpServer = '';
+    /**
+     * Can the device be restarted regularly? Not possible for plugs: they switch off during a restart.
+     */
+    canAutoReboot = false;
+    /**
+     * Restart the device every x hours (only if canAutoReboot). 0: off.
+     */
+    rebootInterval = 0;
 
     /**
      * create id from mac:

@@ -81,6 +81,7 @@ export function deviceToTableDevice(device: DeviceInfo): TableDevice {
         model: device.model,
         useWebSocket: device.isWebsocket,
         ntpServer: device.ntpServer,
+        rebootInterval: device.rebootInterval,
     };
 }
 
@@ -95,6 +96,7 @@ function normalize(device: TableDevice): Record<string, unknown> {
         model: device.model ?? '',
         useWebSocket: Boolean(device.useWebSocket),
         ntpServer: device.ntpServer ?? '',
+        rebootInterval: Number(device.rebootInterval) || 0,
     };
 }
 

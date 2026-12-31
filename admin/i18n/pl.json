@@ -29,5 +29,7 @@
     "pin": "PIN",
     "pollInterval": "Interwał odpytywania",
     "ntpServer": "Serwer NTP",
-    "ntpServerHelp": "Serwer czasu ustawiany w urządzeniu. Puste: zachowaj ustawienie urządzenia. Stare urządzenia używają ntp1.dlink.com."
+    "ntpServerHelp": "Serwer czasu ustawiany w urządzeniu. Puste: zachowaj ustawienie urządzenia. Stare urządzenia używają ntp1.dlink.com.",
+    "rebootInterval": "Uruchamiaj ponownie co x godzin",
+    "rebootIntervalHelp": "Regularnie uruchamia urządzenie ponownie, na wypadek gdyby po pewnym czasie przestało odpowiadać. 0: wyłączone. Urządzenie jest wtedy offline przez około minutę."
 }

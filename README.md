@@ -49,6 +49,7 @@ Settings of a device:
 <tr><td>Poll interval</td><td>per device poll interval<br /> Set 0 to disable polling. <br /><b>Recommendation:</b> Set a fast poll interval for sensors and a longer one for plugs.</td></tr>
 <tr><td>enable</td><td>if not enabled, will not be polled or controlled. <br />Devices that are not plugged in can be disabled to avoid network traffic and error messages in the log.</td></tr>
 <tr><td>NTP server</td><td>only older devices like DSP-W215 and DCH-S150: time server that is set on the device. Empty keeps the setting of the device.<br />These devices use ntp1.dlink.com. Without correct time the timestamps of the motion detector are wrong, so a local time server (e.g. your router) is a good choice.</td></tr>
+<tr><td>Restart every x hours</td><td>only DCH-S150 and DCH-S220: restarts the device regularly, 0 switches this off (default). A motion detector can stop responding after a few days and then has to be unplugged. A regular restart, e.g. every 24 hours, is meant to prevent that; it can not revive a device that already stopped responding.<br />The device is offline for about a minute and does not detect motion then. The state <code>nextReboot</code> shows the time of the next restart. Not available for DSP-W215, because it switches its socket off during a restart.</td></tr>
 </table>
 
 #### Settings of the motion detector (DCH-S150)
@@ -102,6 +103,7 @@ DSP-W115 and other *newer* devices use a completely different protocol and a dif
 - (Garfonso) Dependencies have been updated
 - (Garfonso) Siren: changes of the duration are acknowledged
 - (Garfonso) Auto detection takes MAC and model of websocket devices from mDNS and no longer logs in with an invalid PIN
+- (Garfonso) Motion detector and siren can be restarted regularly (device manager: "Restart every x hours")
 - (Garfonso) Fixed: the motion detector reported motion after a restart of the device
 - (Garfonso) Added the message `help`: a description of messages and states for AI agents and scripts
 - (Garfonso) Added the message `getHealth`: the system health of admin shows missing and rejected PINs and locked devices

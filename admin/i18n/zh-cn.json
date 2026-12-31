@@ -29,5 +29,7 @@
     "pin": "PIN",
     "pollInterval": "轮询间隔",
     "ntpServer": "NTP 服务器",
-    "ntpServerHelp": "在设备上设置的时间服务器。留空：保留设备的设置。旧设备使用 ntp1.dlink.com。"
+    "ntpServerHelp": "在设备上设置的时间服务器。留空：保留设备的设置。旧设备使用 ntp1.dlink.com。",
+    "rebootInterval": "每 x 小时重启一次",
+    "rebootIntervalHelp": "定期重启设备，以防其在一段时间后停止响应。0：关闭。重启时设备离线约一分钟。"
 }

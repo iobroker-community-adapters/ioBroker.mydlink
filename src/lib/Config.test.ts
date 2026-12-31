@@ -92,6 +92,14 @@ describe('Config', () => {
             expect(sameTableDevices([device], [{ ...device, ntpServer: '192.168.0.2' }])).to.equal(false);
         });
 
+        it('treats missing restart interval and 0 as same', () => {
+            expect(sameTableDevices([device], [{ ...device, rebootInterval: 0 }])).to.equal(true);
+        });
+
+        it('detects changed restart interval', () => {
+            expect(sameTableDevices([device], [{ ...device, rebootInterval: 24 }])).to.equal(false);
+        });
+
         it('treats poll interval as string and number as same', () => {
             expect(sameTableDevices([device], [{ ...device, pollInterval: '30000' as unknown as number }])).to.equal(
                 true,

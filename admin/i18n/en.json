@@ -29,5 +29,7 @@
     "pin": "PIN",
     "pollInterval": "Polling interval",
     "ntpServer": "NTP server",
-    "ntpServerHelp": "Time server set on the device. Empty: keep the setting of the device. Old devices use ntp1.dlink.com."
+    "ntpServerHelp": "Time server set on the device. Empty: keep the setting of the device. Old devices use ntp1.dlink.com.",
+    "rebootInterval": "Restart every x hours",
+    "rebootIntervalHelp": "Restarts the device regularly, in case it stops responding after some time. 0: off. The device is offline for about a minute then."
 }

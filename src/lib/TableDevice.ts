@@ -39,6 +39,10 @@ export type TableDevice = {
      */
     ntpServer?: string;
     /**
+     * Restart the device every x hours (only devices with canAutoReboot). 0: off.
+     */
+    rebootInterval?: number;
+    /**
      * Additional properties.
      */
     [key: string]: string | number | boolean | undefined;

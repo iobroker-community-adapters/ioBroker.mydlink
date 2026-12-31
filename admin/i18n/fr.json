@@ -29,5 +29,7 @@
     "pin": "Code PIN",
     "pollInterval": "Intervalle d'interrogation",
     "ntpServer": "Serveur NTP",
-    "ntpServerHelp": "Serveur de temps défini sur l'appareil. Vide : conserver le réglage de l'appareil. Les anciens appareils utilisent ntp1.dlink.com."
+    "ntpServerHelp": "Serveur de temps défini sur l'appareil. Vide : conserver le réglage de l'appareil. Les anciens appareils utilisent ntp1.dlink.com.",
+    "rebootInterval": "Redémarrer toutes les x heures",
+    "rebootIntervalHelp": "Redémarre régulièrement l'appareil, au cas où il ne répondrait plus après un certain temps. 0 : désactivé. L'appareil est alors hors ligne pendant environ une minute."
 }

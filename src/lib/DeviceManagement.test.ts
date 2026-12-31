@@ -63,6 +63,7 @@ function createAdapter(devices: Device[]): {
             result.deleted.push(device);
             return Promise.resolve();
         },
+        delObjectAsync: () => Promise.resolve(),
         identifyDevice: () => Promise.resolve(result.identified),
     } as unknown as Mydlink;
     return result;
@@ -159,6 +160,53 @@ describe('MydlinkDeviceManagement', () => {
         await dm.editDevice('18:0F:76:CC:6C:09', context);
 
         expect(saved[0][0].ntpServer).to.equal('');
+    });
+
+    it('stores restart interval of devices that can be restarted', async () => {
+        const detector = createDevice({ isWebsocket: false, canAutoReboot: true, rebootInterval: 0 });
+        const { adapter, saved } = createAdapter([detector]);
+        const dm = new MydlinkDeviceManagement(adapter) as any;
+
+        await dm.editDevice('18:0F:76:CC:6C:09', createContext({ rebootInterval: '24' }).context);
+        expect(saved[0][0].rebootInterval).to.equal(24);
+        await dm.editDevice('18:0F:76:CC:6C:09', createContext({ rebootInterval: -5 }).context);
+        expect(saved[1][0].rebootInterval).to.equal(0);
+        await dm.editDevice('18:0F:76:CC:6C:09', createContext({ rebootInterval: 'abc' }).context);
+        expect(saved[2][0].rebootInterval).to.equal(0);
+    });
+
+    it('removes state nextReboot if the regular restart is switched off', async () => {
+        const detector = createDevice({ isWebsocket: false, canAutoReboot: true, rebootInterval: 24 });
+        const { adapter } = createAdapter([detector]);
+        const removed: string[] = [];
+        adapter.delObjectAsync = (id: string) => {
+            removed.push(id);
+            return Promise.resolve();
+        };
+        const dm = new MydlinkDeviceManagement(adapter) as any;
+
+        await dm.editDevice('18:0F:76:CC:6C:09', createContext({ rebootInterval: 12 }).context);
+        expect(removed).to.deep.equal([]);
+        await dm.editDevice('18:0F:76:CC:6C:09', createContext({ rebootInterval: 0 }).context);
+        expect(removed).to.deep.equal(['180F76CC6C09.nextReboot']);
+    });
+
+    it('does not offer a regular restart for plugs', async () => {
+        const plug = createDevice({ isWebsocket: false, canAutoReboot: false, rebootInterval: 0 });
+        const { adapter, saved } = createAdapter([plug]);
+        const dm = new MydlinkDeviceManagement(adapter) as any;
+        const { context } = createContext({ rebootInterval: 24 });
+        let fields: string[] = [];
+        const showForm = context.showForm;
+        context.showForm = (schema: any, options: any) => {
+            fields = Object.keys(schema.items);
+            return showForm(schema, options);
+        };
+
+        await dm.editDevice('18:0F:76:CC:6C:09', context);
+
+        expect(fields).to.include('ntpServer').and.not.include('rebootInterval');
+        expect(saved[0][0].rebootInterval).to.equal(0);
     });
 
     it('does not store edit without PIN', async () => {

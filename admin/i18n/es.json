@@ -29,5 +29,7 @@
     "pin": "PIN",
     "pollInterval": "Intervalo de sondeo",
     "ntpServer": "Servidor NTP",
-    "ntpServerHelp": "Servidor de hora configurado en el dispositivo. Vacío: mantener el ajuste del dispositivo. Los dispositivos antiguos usan ntp1.dlink.com."
+    "ntpServerHelp": "Servidor de hora configurado en el dispositivo. Vacío: mantener el ajuste del dispositivo. Los dispositivos antiguos usan ntp1.dlink.com.",
+    "rebootInterval": "Reiniciar cada x horas",
+    "rebootIntervalHelp": "Reinicia el dispositivo periódicamente, por si deja de responder después de un tiempo. 0: desactivado. El dispositivo queda sin conexión durante aproximadamente un minuto."
 }

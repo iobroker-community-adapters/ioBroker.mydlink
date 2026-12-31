@@ -286,6 +286,7 @@ class Mydlink extends utils.Adapter {
         }
         if (device) {
             device.ntpServer = configDevice.ntpServer ?? '';
+            device.rebootInterval = Number(configDevice.rebootInterval) || 0;
         }
         return device;
     }
