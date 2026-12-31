@@ -102,6 +102,7 @@ DSP-W115 and other *newer* devices use a completely different protocol and a dif
 - (Garfonso) Dependencies have been updated
 - (Garfonso) Siren: changes of the duration are acknowledged
 - (Garfonso) Auto detection takes MAC and model of websocket devices from mDNS and no longer logs in with an invalid PIN
+- (Garfonso) Fixed: the motion detector reported motion after a restart of the device
 - (Garfonso) Added the message `help`: a description of messages and states for AI agents and scripts
 - (Garfonso) Added the message `getHealth`: the system health of admin shows missing and rejected PINs and locked devices
 - (Garfonso) Fixed: DSP-W115 and DSP-W245 were stored as DSP-W118, if their web server was not running (DSP-W245 lost its 4 sockets). Wrong models are corrected

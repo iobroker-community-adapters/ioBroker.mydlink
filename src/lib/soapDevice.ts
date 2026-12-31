@@ -309,6 +309,11 @@ export class SoapSwitch extends SoapDevice {
  */
 export class SoapMotionDetector extends SoapDevice {
     /**
+     * Time of the last detection as reported by the device with the last poll.
+     */
+    private reportedDetection: number | undefined = undefined;
+
+    /**
      * Do polling here.
      *
      * @returns void
@@ -318,18 +323,19 @@ export class SoapMotionDetector extends SoapDevice {
         // if not ready -> communication did fail, will be retried on next poll.
         if (this.ready) {
             try {
-                const lastDetection = await this.withRelogin(() => this.client.lastDetection());
-                //const notChanged = await new Promise<boolean>((resolve, reject) => this.adapter.setStateChanged(this.id + Suffixes.lastDetected, lastDetection, true, (err: any, _id: string, notChanged: boolean) => err ? reject(err) : resolve(notChanged)));
-                const notChanged = await new Promise<boolean>((resolve, reject) =>
-                    this.adapter.setStateChanged(
-                        this.id + Suffixes.lastDetected,
-                        lastDetection,
-                        true,
-                        (err, _id, notChanged) => (err ? reject(err) : resolve(notChanged || false)),
-                    ),
-                );
-                if (!notChanged) {
+                const reported = await this.withRelogin(() => this.client.lastDetection());
+                const state = await this.adapter.getStateAsync(this.id + Suffixes.lastDetected);
+                let lastDetection = Number(state?.val) || 0;
+                const previous = this.reportedDetection ?? lastDetection;
+                if (Number.isFinite(reported)) {
+                    this.reportedDetection = reported;
+                }
+                //After a restart the device reports a detection at the start time of its clock (January 2023). So an
+                //older time than before is no motion, keep the time of the last real one.
+                if (reported > previous) {
                     //timestamp did change -> we had a new detection!
+                    lastDetection = reported;
+                    await this.adapter.setState(this.id + Suffixes.lastDetected, lastDetection, true);
                     await this.adapter.setState(this.id + Suffixes.state, true, true);
                 } else {
                     await this.adapter.setStateChangedAsync(this.id + Suffixes.state, false, true);
