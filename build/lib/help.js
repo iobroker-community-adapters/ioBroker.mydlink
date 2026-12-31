@@ -60,7 +60,10 @@ name the user gave the device. Write with ack=false; the adapter sets ack=true w
   detection after a detection), detectionEnabled (boolean)
 - siren: first write sound (1-6), volume (1-100) and duration (seconds, 1-88888, 88888 = endless), then state = true
   to play it; state = false stops it. The values are kept for the next time.
-- DSP-W215, DCH-S150 and DCH-S220: reboot (write true to restart the device)
+- DSP-W215, DCH-S150 and DCH-S220: reboot (write true to restart the device; a DSP-W215 switches its socket off
+  until it is running again)
+- DCH-S150 and DCH-S220: nextReboot (read only, ms since 1970) exists only if the user set a regular restart in the
+  device manager
 The devices are polled, by default every 30 seconds: measured values, motion and switching with the button of the
 device arrive with that delay.
 

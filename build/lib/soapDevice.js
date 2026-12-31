@@ -37,12 +37,25 @@ var import_Device = require("./Device");
 var import_suffixes = require("./suffixes");
 var import_TableDevice = require("./TableDevice");
 var import_soapclient = __toESM(require("./soapclient"));
+const MINUTE = 60 * 1e3;
+const HOUR = 60 * MINUTE;
+const REBOOT_TIME = MINUTE;
+const REBOOT_RETRY_TIME = 10 * MINUTE;
+const MAX_DELAY = 2147483647;
 class SoapDevice extends import_Device.Device {
   client;
   /**
    * SOAP actions the device supports, e.g. 'SetTimeSettings'.
    */
   soapActions = [];
+  /**
+   * Time of the next planned restart (ms since epoch).
+   */
+  nextReboot = 0;
+  /**
+   * Timer of the next planned restart.
+   */
+  rebootHandle = void 0;
   /**
    * Creates a new Soap Device.
    *
@@ -108,12 +121,118 @@ class SoapDevice extends import_Device.Device {
     }
     if (id.endsWith(import_suffixes.Suffixes.reboot) && state.val) {
       try {
-        await this.withRelogin(() => this.client.reboot());
-        this.adapter.log.debug(`Send reboot request to ${this.name}`);
+        await this.reboot();
       } catch (e) {
         await this.handleNetworkError(e);
       }
     }
+  }
+  /**
+   * Restarts the device. It does not answer for some time, so do not try to log in until then.
+   */
+  async reboot() {
+    await this.withRelogin(() => this.client.reboot());
+    this.adapter.log.debug(`Send reboot request to ${this.name}`);
+    this.loginBlockedUntil = Date.now() + REBOOT_TIME;
+    this.loggedIn = false;
+    this.ready = false;
+    await this.adapter.setStateChangedAsync(this.id + import_suffixes.Suffixes.unreachable, true, true);
+    await this.adapter.setStateChangedAsync(this.id + import_suffixes.Suffixes.reachable, false, true);
+    this.scheduleRetryWithoutPolling();
+    if (this.nextReboot) {
+      await this.setNextReboot(Date.now() + this.rebootInterval * HOUR);
+    }
+  }
+  /**
+   * Starts the timer for the regular restart, if configured. The time of the next restart is stored in a state, so
+   * restarts of the adapter do not delay it.
+   */
+  async planReboot() {
+    if (!this.canAutoReboot || !(this.rebootInterval > 0)) {
+      return;
+    }
+    const id = this.id + import_suffixes.Suffixes.nextReboot;
+    await this.adapter.setObjectNotExistsAsync(id, {
+      type: "state",
+      common: {
+        name: "time of next automatic reboot",
+        type: "number",
+        role: "value.time",
+        read: true,
+        write: false
+      },
+      native: {}
+    });
+    const state = await this.adapter.getStateAsync(id);
+    const latest = Date.now() + this.rebootInterval * HOUR;
+    const next = Math.min(Number(state?.val) || latest, latest);
+    await this.setNextReboot(Math.max(next, Date.now() + MINUTE));
+  }
+  /**
+   * Stores the time of the next restart and starts the timer for it.
+   *
+   * @param time time of the next restart (ms since epoch)
+   */
+  async setNextReboot(time) {
+    this.nextReboot = time;
+    this.scheduleReboot(time - Date.now());
+    await this.adapter.setStateChangedAsync(this.id + import_suffixes.Suffixes.nextReboot, time, true);
+  }
+  /**
+   * (Re-)starts the timer for the regular restart.
+   *
+   * @param delay time in ms
+   */
+  scheduleReboot(delay) {
+    this.adapter.clearTimeout(this.rebootHandle);
+    this.rebootHandle = this.adapter.unloading ? void 0 : this.adapter.setTimeout(() => this.onRebootTimer(), Math.min(Math.max(delay, 0), MAX_DELAY));
+  }
+  /**
+   * Restarts the device, if it is time to do so.
+   */
+  async onRebootTimer() {
+    const remaining = this.nextReboot - Date.now();
+    if (remaining > 0) {
+      this.scheduleReboot(remaining);
+      return;
+    }
+    try {
+      if (!this.loggedIn) {
+        await this.login();
+      }
+      if (!this.loggedIn || !await this.withRelogin(() => this.canRebootNow())) {
+        this.adapter.log.debug(`${this.name}: planned reboot not possible now, will try again in 10 minutes.`);
+        this.scheduleReboot(REBOOT_RETRY_TIME);
+        return;
+      }
+    } catch (e) {
+      this.scheduleReboot(REBOOT_RETRY_TIME);
+      await this.handleNetworkError(e);
+      return;
+    }
+    await this.setNextReboot(Date.now() + this.rebootInterval * HOUR);
+    this.adapter.log.info(`${this.name}: planned reboot after ${this.rebootInterval} hours.`);
+    try {
+      await this.reboot();
+    } catch (e) {
+      await this.handleNetworkError(e);
+    }
+  }
+  /**
+   * Is this a good moment for a planned restart?
+   *
+   * @returns true if the device can be restarted now
+   */
+  async canRebootNow() {
+    return this.client.isDeviceReady();
+  }
+  /**
+   * Stops communication with device.
+   */
+  stop() {
+    this.adapter.clearTimeout(this.rebootHandle);
+    this.rebootHandle = void 0;
+    super.stop();
   }
   /**
    * Identify the device, i.e. check mac and model.
@@ -153,6 +272,7 @@ class SoapDevice extends import_Device.Device {
     this.soapActions = Array.isArray(actions) ? actions.map((a) => a.substring(a.lastIndexOf("/") + 1)) : [];
     const result = await super.identify();
     await this.applyNtpServer();
+    await this.planReboot();
     return result;
   }
   /**
@@ -293,6 +413,11 @@ class SoapSwitch extends SoapDevice {
   }
 }
 class SoapMotionDetector extends SoapDevice {
+  canAutoReboot = true;
+  /**
+   * Time of the last detection as reported by the device with the last poll.
+   */
+  reportedDetection = void 0;
   /**
    * Do polling here.
    *
@@ -302,16 +427,16 @@ class SoapMotionDetector extends SoapDevice {
     await super.onInterval();
     if (this.ready) {
       try {
-        const lastDetection = await this.withRelogin(() => this.client.lastDetection());
-        const notChanged = await new Promise(
-          (resolve, reject) => this.adapter.setStateChanged(
-            this.id + import_suffixes.Suffixes.lastDetected,
-            lastDetection,
-            true,
-            (err, _id, notChanged2) => err ? reject(err) : resolve(notChanged2 || false)
-          )
-        );
-        if (!notChanged) {
+        const reported = await this.withRelogin(() => this.client.lastDetection());
+        const state = await this.adapter.getStateAsync(this.id + import_suffixes.Suffixes.lastDetected);
+        let lastDetection = Number(state?.val) || 0;
+        const previous = this.reportedDetection ?? lastDetection;
+        if (Number.isFinite(reported)) {
+          this.reportedDetection = reported;
+        }
+        if (reported > previous) {
+          lastDetection = reported;
+          await this.adapter.setState(this.id + import_suffixes.Suffixes.lastDetected, lastDetection, true);
           await this.adapter.setState(this.id + import_suffixes.Suffixes.state, true, true);
         } else {
           await this.adapter.setStateChangedAsync(this.id + import_suffixes.Suffixes.state, false, true);

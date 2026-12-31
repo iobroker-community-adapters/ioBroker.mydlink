@@ -27,6 +27,15 @@ class SoapSiren extends import_soapDevice.SoapDevice {
   soundToPlay = 1;
   volume = 100;
   duration = 10;
+  canAutoReboot = true;
+  /**
+   * Do not interrupt an alarm with a planned restart.
+   *
+   * @returns true if the device can be restarted now
+   */
+  async canRebootNow() {
+    return await super.canRebootNow() && !await this.client.getSoundPlay();
+  }
   /**
    * process a state change. Device will just try to switch plug. Children will have to overwrite this behaviour.
    *

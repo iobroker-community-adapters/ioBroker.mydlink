@@ -32,6 +32,7 @@ const Suffixes = {
   lastDetected: ".lastDetected",
   noMotion: ".no_motion",
   reboot: ".reboot",
+  nextReboot: ".nextReboot",
   sensitivity: ".sensitivity",
   backoff: ".backoff",
   detectionEnabled: ".detectionEnabled",

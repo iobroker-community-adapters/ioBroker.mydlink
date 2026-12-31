@@ -95,6 +95,14 @@ class DeviceInfo {
    */
   ntpServer = "";
   /**
+   * Can the device be restarted regularly? Not possible for plugs: they switch off during a restart.
+   */
+  canAutoReboot = false;
+  /**
+   * Restart the device every x hours (only if canAutoReboot). 0: off.
+   */
+  rebootInterval = 0;
+  /**
    * create id from mac:
    */
   idFromMac() {

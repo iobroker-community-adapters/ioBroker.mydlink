@@ -58,7 +58,8 @@ function deviceToTableDevice(device) {
     enabled: device.enabled,
     model: device.model,
     useWebSocket: device.isWebsocket,
-    ntpServer: device.ntpServer
+    ntpServer: device.ntpServer,
+    rebootInterval: device.rebootInterval
   };
 }
 function normalize(device) {
@@ -71,7 +72,8 @@ function normalize(device) {
     enabled: device.enabled !== false,
     model: device.model ?? "",
     useWebSocket: Boolean(device.useWebSocket),
-    ntpServer: device.ntpServer ?? ""
+    ntpServer: device.ntpServer ?? "",
+    rebootInterval: Number(device.rebootInterval) || 0
   };
 }
 function sameTableDevices(a, b) {
